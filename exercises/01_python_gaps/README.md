@@ -4,6 +4,9 @@ Django code relies heavily on decorators, `@property`, `@classmethod`, `super().
 context managers (`transaction.atomic`). Your assessment showed gaps in these areas, so this set
 fixes them before we touch Django. Part B covers bugs that experienced developers know to look for.
 
+Items are labelled **A1–A5** (Part A) and **G1–G8** (Part B gotchas). Unfamiliar abbreviations
+are explained in [`docs/glossary.md`](../../docs/glossary.md).
+
 ## Run
 
 ```bash

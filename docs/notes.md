@@ -24,3 +24,4 @@
 - Say explicitly when a requirement isn't checked by tests (e.g. "why" comments).
 - Money examples: use integer cents / `divmod` / `Decimal`, not floats.
 - Every new set needs `exercises/NN_*/.test_checksums` (`sha256sum test_*.py > .test_checksums`) and an examiner rubric at `.claude/skills/examiner/rubrics/NN.md`. The learner grades with `/examiner NN`.
+- Add every new abbreviation or label a set uses to `docs/glossary.md`. The learner asked for this: F401, A1 and G1 confused them.
