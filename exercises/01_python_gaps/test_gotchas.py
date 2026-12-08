@@ -22,6 +22,9 @@ def test_g1_add_tag_fresh_list_each_call():
     result = add_tag("y", existing)
     assert result is existing
     assert existing == ["x", "y"]
+    empty = []
+    assert add_tag("z", empty) is empty  # an empty list passed in is still "passed in"
+    assert empty == ["z"]
 
 
 def test_g2_multipliers():

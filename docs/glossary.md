@@ -7,7 +7,7 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 
 | Term | Meaning |
 |---|---|
-| **A1, A2, …** | Item numbers in **Part A** of a set (new skills you implement). In set 01: A1 comprehensions, A2 decorators, A3 classes, A4 `save()`/`super()`, A5 context managers. |
+| **A1, A2, …** | Item numbers in **Part A** of a set (new skills you implement). In set 01: A1 comprehensions, A2 decorators, A3 classes, A4 `save()`/`super()`, A5 context managers. In set 02: A1 dependencies, A2 Docker Compose, A3 settings from env vars, A4 custom User, A5 URLs/views/templates. |
 | **G1, G2, …** | Item numbers for the **G**otchas in **Part B** (buggy code for you to fix). |
 | **NN** | A placeholder for a set number: `exercises/NN_*` means `exercises/01_python_gaps`, `exercises/02_...` and so on. |
 | **Set** | One exercise folder (`exercises/01_python_gaps`). There are 10 in `docs/roadmap.md`. |
@@ -39,6 +39,10 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **pip** | Python's package installer (Composer equivalent). |
 | **MRO** | Method Resolution Order: the order Python searches parent classes when you call a method or `super()`. Matters with mixins (set 08). |
 | **`*args, **kwargs`** | Collect any extra positional / keyword arguments. |
+| **Pinning** (`Django==6.1.4`) | Fixing a dependency to one exact version, so every machine installs the same thing. Like committing `composer.lock`. |
+| **`requirements.txt` / `requirements-dev.txt`** | Lists of packages to install. The dev file starts with `-r requirements.txt` ("include that file") and adds test tools: Composer's `require` vs `require-dev`. |
+| **Environment variable (env var)** | A named string the operating system passes to a program (`DEBUG=1`). Always a string. |
+| **`.env` / python-dotenv** | A file of `NAME=value` lines; the python-dotenv package loads it into the environment, like Laravel's `.env`. Never committed. |
 
 ## Django and its ecosystem
 
@@ -56,6 +60,12 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **DRF** | Django REST Framework: the standard library for building APIs. |
 | **CSRF** | Cross-Site Request Forgery: an attack that forms block with a hidden token (the same as Laravel's `@csrf`). |
 | **`DEBUG`, `ALLOWED_HOSTS`, `APPEND_SLASH`, `INSTALLED_APPS`** | Django settings. Uppercase names in `settings.py` are configuration constants. |
+| **`ImproperlyConfigured`** | Django's exception for bad or missing settings. |
+| **`AUTH_USER_MODEL` / `AbstractUser`** | The setting that names your User model (`"accounts.User"`), and the base class that gives it Django's standard user fields. |
+| **`get_user_model()`** | Returns the active User model. Use it instead of importing `django.contrib.auth.models.User`. |
+| **`include()` / `app_name`** | Plug an app's `urls.py` into the project's URLs / give its URL names a prefix (`issues:list`), like a Laravel route group with a name prefix. |
+| **Context / context processor** | The dict of variables a template sees / a function that adds variables to *every* template (e.g. the logged-in `user`). |
+| **Autoescape** | Django replaces `<` with `&lt;` etc. in `{{ }}` output, so user input can't inject HTML. `\|safe` turns it off. |
 | **WSGI / ASGI** | The interfaces between a Python web app and the server (synchronous / async). Gunicorn is a WSGI server, playing PHP-FPM's role. |
 
 ## Testing
@@ -81,6 +91,9 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **HTTP / HTTPS** | The web's request/response protocol. HTTPS is HTTP encrypted with TLS. |
 | **TLS** | Transport Layer Security: the encryption behind HTTPS. |
 | **TCP** | The connection protocol that HTTP runs over. |
+| **XSS** | Cross-Site Scripting: an attacker's `<script>` ends up in your page and runs in other users' browsers. |
+| **Status codes 301 / 400 / 404 / 405 / 503** | Moved permanently (redirect) / bad request (e.g. Host not in `ALLOWED_HOSTS`) / not found / method not allowed / service unavailable. |
+| **Health check** | A URL (`/health/`) that load balancers and monitors call to ask "is this app alive and can it reach its database?" |
 | **DNS** | Domain Name System: turns `example.com` into an IP address. |
 | **IP** | Internet Protocol address: a server's numeric address. |
 | **SQL** | The database query language. |
@@ -89,3 +102,17 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **PR** | Pull Request: a code change submitted for review. |
 | **CI** | Continuous Integration: tests that run automatically on every push or PR. |
 | **README** | The "read me first" file in each folder. |
+| **YAML** | The indentation-based config format `compose.yaml` is written in. |
+
+## Docker
+
+| Term | Meaning |
+|---|---|
+| **Image / tag** | A packaged program (`postgres`) / its version label (`postgres:17`). `latest` is just the default tag, not a promise of anything. |
+| **Container** | A running instance of an image. |
+| **Docker Compose** (`compose.yaml`) | A file that describes the containers a project needs; `docker compose up -d` starts them in the background. Laravel Sail is built on it. |
+| **Service** | One entry under `services:` in a compose file (here `db`). It's also the container's hostname on the compose network. |
+| **Volume (named)** | Storage managed by Docker that survives `docker compose down`. `down -v` deletes it. |
+| **Port publishing** (`"5432:5432"`) | `host:container`: makes the container's port reachable on your machine's `localhost`. |
+| **Healthcheck / `pg_isready`** | A command Docker runs to see whether a container is ready / Postgres's "are you accepting connections?" tool. |
+| **WSL integration** | The Docker Desktop setting that makes `docker` work inside a WSL distro. |
