@@ -3,8 +3,8 @@
 Replace every `raise NotImplementedError` with your implementation.
 Run:  .venv/bin/python -m pytest exercises/01_python_gaps/test_gaps.py -q
 """
-import copy  # noqa: F401  (you will need this in A5)
-import functools  # noqa: F401  (you will need this in A2)
+import copy
+import functools
 
 
 # --- A1. Comprehensions ----------------------------------------------------
@@ -15,7 +15,7 @@ def even_squares(nums):
     even_squares([1, 2, 3, 4]) -> [4, 16]
     Use a single list comprehension.
     """
-    raise NotImplementedError
+    return [num * num for num in nums if num % 2 == 0]
 
 
 def index_by_id(records):
@@ -24,7 +24,7 @@ def index_by_id(records):
     index_by_id([{"id": 7, "name": "a"}]) -> {7: {"id": 7, "name": "a"}}
     Use a single dict comprehension.
     """
-    raise NotImplementedError
+    return {value['id']: value for value in records}
 
 
 # --- A2. Decorators --------------------------------------------------------
@@ -34,7 +34,12 @@ def shout(fn):
 
     The wrapped function must keep its original __name__ and __doc__.
     """
-    raise NotImplementedError
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        return fn(*args, **kwargs).upper()
+
+    return wrapper
+        
 
 
 def require_role(role):
@@ -51,7 +56,15 @@ def require_role(role):
         @require_role("editor")
         def publish(user, post_id, notify=False): ...
     """
-    raise NotImplementedError
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            user = args[0]
+            if role not in user["roles"]:
+                raise PermissionError()
+            return fn(*args, **kwargs)
+        return wrapper
+    return decorator
 
 
 # --- A3. Classes: @property, @classmethod, __str__ -------------------------
@@ -73,16 +86,31 @@ class Product:
     """
 
     def __init__(self, name, price_cents):
-        raise NotImplementedError
+        self.name = name
+        self.price_cents = price_cents
+    
+    @property
+    def price_cents(self):
+        return self._price_cents
+    
+    @price_cents.setter
+    def price_cents(self, value):
+        if (value < 0):
+            raise ValueError()
+        
+        self._price_cents = value
+        
+    @property
+    def display_price(self):
+        price_to_display = divmod(self.price_cents, 100)
+        return f"${price_to_display[0]}.{price_to_display[1]:02d}"
 
-    # TODO: price_cents property + setter
-
-    # TODO: display_price property
-
-    # TODO: from_dict classmethod
+    @classmethod
+    def from_dict(cls, data):
+        return cls(**data)
 
     def __str__(self):
-        raise NotImplementedError
+        return self.name
 
 
 # --- A4. Overriding save() and calling super() -----------------------------
@@ -105,10 +133,13 @@ class Article(FakeModel):
     """
 
     def __init__(self, title, slug=""):
-        raise NotImplementedError
+        self.title = title
+        self.slug = slug
 
     def save(self, *args, **kwargs):
-        raise NotImplementedError
+        if not self.slug:
+            self.slug = self.title.lower().replace(" ", "-")
+        super().save(*args, **kwargs)
 
 
 # --- A5. Context managers --------------------------------------------------
@@ -131,10 +162,19 @@ class Atomic:
     """
 
     def __init__(self, store):
-        raise NotImplementedError
+        self.store = store
 
     def __enter__(self):
-        raise NotImplementedError
+        self._snap = copy.deepcopy(self.store)
+        return self.store
 
     def __exit__(self, exc_type, exc_value, traceback):
-        raise NotImplementedError
+        if exc_value is not None:
+            self.store.clear()
+            self.store.update(self._snap)
+            self._snap = None
+
+            return False
+
+        self._snap = None
+        return False
