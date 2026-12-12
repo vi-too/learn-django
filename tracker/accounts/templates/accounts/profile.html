@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <p>Username: {{ profile_user.username }}</p>
+    <p>Full name: {{ profile_user.get_full_name }}</p>
+{% endblock content %}

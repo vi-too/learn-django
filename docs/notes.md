@@ -14,7 +14,7 @@
 
 ## Progress
 - [x] 01 Python gaps + gotchas (`exercises/01_python_gaps`) — passed 2026-12-08
-- [ ] 02 Project setup (`exercises/02_project_setup`, builds `tracker/`)
+- [x] 02 Project setup (`exercises/02_project_setup`, builds `tracker/`) — passed 2026-12-12
 
 ## Mistakes to avoid
 ### Learner
@@ -23,6 +23,11 @@
 - Catching `Exception` and special-casing the errors that should get through → catch only the exception you expect (`except ValueError`). (01 G7)
 - A message-less `raise TypeError` (re-raised in `except`, or as a guard before a call that already raises it) throws away Python's message → let the original error propagate, or use a bare `raise`. (01 G7, repeated in the 01 retry as `if raw is None: raise TypeError`)
 - `__exit__` returning `True` means "swallow the exception" → return `False`/`None` on every path. (01 A5)
+- A `<slug:...>` path converter 404s on valid usernames with `.`, `@`, `+` → use `str` (the README said to match every username Django accepts). (02 A5)
+- `try/except AttributeError` around helper logic to paper over bad input, plus an unreachable branch → validate explicitly, no blanket except. (02 A3 env_list)
+- `requirements.txt` as a raw `pip freeze` also holds dev-tool transitive deps (pluggy, iniconfig, pygments, packaging from pytest) → list direct runtime deps only. (02 A1)
+- APPEND_SLASH only redirects in production for any method; the POST body is lost after the redirect, and the RuntimeError is DEBUG-only. Don't claim "404 in production". (02 G5 answer) (repeated in 02: "consistent across request methods")
+- Local `.env` still holding the `.env.example` placeholders for `SECRET_KEY` and the DB password → generate your own; the example file is committed, so its values are public. (02 A2)
 
 ### Exercise authoring (caught by the examinee)
 - Every gotcha needs a README hint naming the concept (01: G2 late binding had none). Never rely on knowledge the learner hasn't shown.
