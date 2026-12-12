@@ -7,7 +7,7 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 
 | Term | Meaning |
 |---|---|
-| **A1, A2, …** | Item numbers in **Part A** of a set (new skills you implement). In set 01: A1 comprehensions, A2 decorators, A3 classes, A4 `save()`/`super()`, A5 context managers. In set 02: A1 dependencies, A2 Docker Compose, A3 settings from env vars, A4 custom User, A5 URLs/views/templates. |
+| **A1, A2, …** | Item numbers in **Part A** of a set (new skills you implement). In set 01: A1 comprehensions, A2 decorators, A3 classes, A4 `save()`/`super()`, A5 context managers. In set 02: A1 dependencies, A2 Docker Compose, A3 settings from env vars, A4 custom User, A5 URLs/views/templates. In set 03: A1 models, A2 custom QuerySet, A3 queries, A4 admin, A5 issue pages. |
 | **G1, G2, …** | Item numbers for the **G**otchas in **Part B** (buggy code for you to fix). |
 | **NN** | A placeholder for a set number: `exercises/NN_*` means `exercises/01_python_gaps`, `exercises/02_...` and so on. |
 | **Set** | One exercise folder (`exercises/01_python_gaps`). There are 10 in `docs/roadmap.md`. |
@@ -67,6 +67,23 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **Context / context processor** | The dict of variables a template sees / a function that adds variables to *every* template (e.g. the logged-in `user`). |
 | **Autoescape** | Django replaces `<` with `&lt;` etc. in `{{ }}` output, so user input can't inject HTML. `\|safe` turns it off. |
 | **WSGI / ASGI** | The interfaces between a Python web app and the server (synchronous / async). Gunicorn is a WSGI server, playing PHP-FPM's role. |
+| **Migration** | A Python file in `<app>/migrations/` describing a database change. `makemigrations` writes it from your models, `migrate` applies it, `sqlmigrate app 0001` prints its SQL, `showmigrations` lists what's applied. |
+| **`null` / `blank`** | `null=True`: the database column may hold NULL. `blank=True`: forms and the admin may leave the field empty. Independent of each other. |
+| **`on_delete`** | What happens to rows pointing at a deleted row: `CASCADE` (delete them too), `PROTECT` (refuse, `ProtectedError`), `SET_NULL` (empty the FK). |
+| **`related_name` / reverse accessor** | The name for following an FK backwards: `related_name="issues"` gives `project.issues`. Without it Django uses `issue_set`. |
+| **Choices (`TextChoices` / `IntegerChoices`)** | Django's enums for a field's allowed values: each member has a stored value (`"open"`) and a label (*Open*). Like a PHP backed enum. |
+| **Lookup (`__icontains`, `__lt`, `__in`, `__isnull`)** | The suffix after `__` in `filter()` that picks the comparison: `title__icontains="x"` is `ILIKE '%x%'`. `project__slug` (a field name before `__`) follows a relation instead. |
+| **Manager / custom QuerySet** | `Model.objects` is the manager, the starting point for queries. A `QuerySet` subclass with your own methods, attached with `as_manager()`, is Django's version of Eloquent query scopes. |
+| **`values_list(..., flat=True)`** | Fetch only some columns as plain values instead of model objects: Laravel's `pluck()`. |
+| **`full_clean()`** | Runs a model's validation (required fields, `max_length`, choices...). `save()` doesn't call it; forms and the admin do. |
+| **`ValidationError` / `ProtectedError`** | Raised for invalid data / when `on_delete=PROTECT` blocks a delete. |
+| **System check (`fields.E304`, `fields.W161`)** | Django's startup checks of your models and settings. `E` codes are errors (Django won't run), `W` codes are warnings. Run them with `python manage.py check`. |
+| **`auto_now_add` / `auto_now`** | A date/time field set automatically on INSERT only / on every `save()`. Laravel's `created_at` / `updated_at` timestamps. |
+| **Aware / naive datetime** | A datetime with / without a time zone. With `USE_TZ = True`, use `timezone.now()` (aware), not `datetime.now()` (naive). |
+| **`get_absolute_url()`** | A model method returning the object's own URL. The admin's "View on site" button and templates use it. |
+| **Slug / `SlugField`** | A URL-friendly name (`web-app`): letters, digits, `-` and `_`. |
+| **`manage.py shell`** | An interactive Python prompt with Django loaded: `php artisan tinker`. |
+| **Join table** | The extra table behind a many-to-many field, one row per link (Laravel's pivot table). |
 
 ## Testing
 
@@ -81,6 +98,8 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **`-rA`** | Print a summary line for every test. |
 | **`--tb=short`** | Shorter tracebacks (error stack traces). |
 | **Fixture** | Reusable test setup that pytest injects by parameter name. |
+| **Factory** | A fixture that returns a function for making test rows (`make_issue(title="x")`), like a Laravel model factory. Set 03's `conftest.py` defines them. |
+| **`CaptureQueriesContext`** | Records every SQL query run inside a `with` block, so a test can count them or read their SQL. |
 
 ## Web, networking and tools
 

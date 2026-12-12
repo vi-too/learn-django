@@ -15,6 +15,7 @@
 ## Progress
 - [x] 01 Python gaps + gotchas (`exercises/01_python_gaps`) — passed 2026-12-08
 - [x] 02 Project setup (`exercises/02_project_setup`, builds `tracker/`) — passed 2026-12-12
+- [ ] 03 Models & ORM (`exercises/03_models_orm`, adds `issues` models, queries, admin, pages)
 
 ## Mistakes to avoid
 ### Learner
@@ -39,3 +40,5 @@
 - Tests that run management commands touching the DB (`makemigrations --check`) need `@pytest.mark.django_db`.
 - Test file basenames must be unique across sets (`test_02_project.py`), because pytest imports them as top-level modules: two `test_gotchas.py` files break `pytest exercises`.
 - Add every new abbreviation or label a set uses to `docs/glossary.md`. The learner asked for this: F401, A1 and G1 confused them.
+- Earlier sets' tests must keep passing as `tracker/` grows: never assert a placeholder value. 02 asserted `context["issues"] == []`, which a set 03 QuerySet fails; loosened to `list(...) == []` (2026-12-12, checksums regenerated).
+- Examinee sandboxes get their own database (`POSTGRES_DB=tracker_examinee` in the copied `.env`): an examinee `migrate` on the learner's dev DB would clash with the learner's own migrations. `git init` the copy with the repo's `.gitignore` (set 02's `.env` test runs `git check-ignore`). Drop the database afterwards.

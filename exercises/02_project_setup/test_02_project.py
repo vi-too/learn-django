@@ -306,7 +306,7 @@ def test_a5_health_is_get_only(client):
 def test_a5_issue_list_placeholder(client):
     response = client.get("/issues/")
     assert response.status_code == 200
-    assert response.context["issues"] == []
+    assert list(response.context["issues"]) == []
     assert "No issues yet" in response.content.decode()
     assert "base.html" in template_names(response)
 
