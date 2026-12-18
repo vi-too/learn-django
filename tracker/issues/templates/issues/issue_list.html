@@ -1,5 +1,27 @@
 {% extends "base.html" %}
 
 {% block content %}
-<p>No issues yet</p>
+ <table>
+    <thead>
+        <th>Title</th>
+        <th>Project</th>
+        <th>Status</th>
+    </thead>
+
+    <tbody>
+        {% for issue in issues %}
+        
+            <tr>
+                <td><a href="{{ issue.get_absolute_url }}">{{issue.title}}</a></td>
+                <td>{{ issue.project.name }}</td>
+                <td>{{ issue.get_status_display }}</td>
+            </tr>
+            
+            {% empty %}
+            <tr>
+                <td colspan="3">No issues yet</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock content %}

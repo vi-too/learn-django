@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<dl>
+    <dt>Title:</dt>
+    <dd>{{ issue.title }}</dd>
+    <dt>Project:</dt>
+    <dd>{{ issue.project.name }}</dd>
+    <dt>Status:</dt>
+    <dd>{{ issue.get_status_display }}</dd>
+    <dt>Priority</dt>
+    <dd>{{ issue.get_priority_display }}</dd>
+    <dt>Reporter</dt>
+    <dd>{{ issue.reporter.username }}</dd>
+    <dt>Assignee</dt>
+    <dd>{{ issue.assignee.username|default:"Unassigned" }}</dd>
+    <dt>Labels:</dt>
+    <dd>
+        {% for label in issue.labels.all %}
+        {{ label.name }}
+        {% endfor %}
+    </dd>
+</dl>
+{% endblock content %}
+
+

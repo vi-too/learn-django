@@ -15,7 +15,7 @@
 ## Progress
 - [x] 01 Python gaps + gotchas (`exercises/01_python_gaps`) — passed 2026-12-08
 - [x] 02 Project setup (`exercises/02_project_setup`, builds `tracker/`) — passed 2026-12-12
-- [ ] 03 Models & ORM (`exercises/03_models_orm`, adds `issues` models, queries, admin, pages)
+- [x] 03 Models & ORM (`exercises/03_models_orm`, adds `issues` models, queries, admin, pages) — passed 2026-12-18
 
 ## Mistakes to avoid
 ### Learner
