@@ -16,6 +16,7 @@
 - [x] 01 Python gaps + gotchas (`exercises/01_python_gaps`) — passed 2026-12-08
 - [x] 02 Project setup (`exercises/02_project_setup`, builds `tracker/`) — passed 2026-12-12
 - [x] 03 Models & ORM (`exercises/03_models_orm`, adds `issues` models, queries, admin, pages) — passed 2026-12-18
+- [ ] 04 ORM in depth (`exercises/04_orm_depth`, adds `votes`, `with_related()`, reports, project page, transactions)
 
 ## Mistakes to avoid
 ### Learner
@@ -41,4 +42,9 @@
 - Test file basenames must be unique across sets (`test_02_project.py`), because pytest imports them as top-level modules: two `test_gotchas.py` files break `pytest exercises`.
 - Add every new abbreviation or label a set uses to `docs/glossary.md`. The learner asked for this: F401, A1 and G1 confused them.
 - Earlier sets' tests must keep passing as `tracker/` grows: never assert a placeholder value. 02 asserted `context["issues"] == []`, which a set 03 QuerySet fails; loosened to `list(...) == []` (2026-12-12, checksums regenerated).
+- A gotcha test must fail before the feature exists too: 04 G4 ("unknown slug → 404") passed with no project page at all, so it now asserts the real slug returns 200 first.
+- Tests about transactions (all-or-nothing writes, `select_for_update`) need `@pytest.mark.django_db(transaction=True)`: inside the test transaction, the naive version fails with a confusing `TransactionManagementError` instead of the intended message, and a missing `atomic()` goes unnoticed.
+- Django 6.x on Postgres reads `F()`-assigned fields back after `save()` (`UPDATE ... RETURNING`): don't claim the attribute stays an `F()` object, and don't build a test on it.
+- `make_user` with a password costs about 0.3 s per user (hashing). Sets that never log in create users without one (04 went from 32 s to 1 s).
+- Page query-count tests (04 G1) assume an anonymous client and a `base.html` that doesn't touch `user`. When a later set adds login or `{{ user }}` to the layout, re-check those budgets.
 - Examinee sandboxes get their own database (`POSTGRES_DB=tracker_examinee` in the copied `.env`): an examinee `migrate` on the learner's dev DB would clash with the learner's own migrations. `git init` the copy with the repo's `.gitignore` (set 02's `.env` test runs `git check-ignore`). Drop the database afterwards.

@@ -7,7 +7,7 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 
 | Term | Meaning |
 |---|---|
-| **A1, A2, …** | Item numbers in **Part A** of a set (new skills you implement). In set 01: A1 comprehensions, A2 decorators, A3 classes, A4 `save()`/`super()`, A5 context managers. In set 02: A1 dependencies, A2 Docker Compose, A3 settings from env vars, A4 custom User, A5 URLs/views/templates. In set 03: A1 models, A2 custom QuerySet, A3 queries, A4 admin, A5 issue pages. |
+| **A1, A2, …** | Item numbers in **Part A** of a set (new skills you implement). In set 01: A1 comprehensions, A2 decorators, A3 classes, A4 `save()`/`super()`, A5 context managers. In set 02: A1 dependencies, A2 Docker Compose, A3 settings from env vars, A4 custom User, A5 URLs/views/templates. In set 03: A1 models, A2 custom QuerySet, A3 queries, A4 admin, A5 issue pages. In set 04: A1 model changes, A2 issue pages without N+1, A3 writes, A4 reports, A5 transactions. |
 | **G1, G2, …** | Item numbers for the **G**otchas in **Part B** (buggy code for you to fix). |
 | **NN** | A placeholder for a set number: `exercises/NN_*` means `exercises/01_python_gaps`, `exercises/02_...` and so on. |
 | **Set** | One exercise folder (`exercises/01_python_gaps`). There are 10 in `docs/roadmap.md`. |
@@ -84,6 +84,24 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **Slug / `SlugField`** | A URL-friendly name (`web-app`): letters, digits, `-` and `_`. |
 | **`manage.py shell`** | An interactive Python prompt with Django loaded: `php artisan tinker`. |
 | **Join table** | The extra table behind a many-to-many field, one row per link (Laravel's pivot table). |
+| **`select_related` / `prefetch_related`** | Load relations up front, Laravel's `with()`. `select_related` JOINs single-valued relations (FK, one-to-one) into the same query; `prefetch_related` runs one extra query for many-valued ones (M2M, reverse FK). |
+| **`annotate()` / `aggregate()`** | `annotate()` adds a computed value to **each** row (`Count`, `Sum`... with `GROUP BY`), like `withCount()`. `aggregate()` reduces the whole QuerySet to **one** dict. |
+| **`Count(..., filter=Q(...))` / `distinct=True`** | Count only matching rows (SQL `COUNT(...) FILTER (WHERE ...)`) / count each row once (`COUNT(DISTINCT ...)`). |
+| **`.update()` (bulk update)** | One SQL `UPDATE` for every row in a QuerySet. Returns the number of rows changed. Doesn't call `save()`, so `auto_now` and signals don't run. |
+| **`DoesNotExist` / `MultipleObjectsReturned`** | The exceptions `get()` raises when no row / more than one row matches. Each model has its own: `Project.DoesNotExist`. |
+| **Transaction / `transaction.atomic()`** | A group of queries that is saved all together or not at all (commit / rollback). `atomic()` is Laravel's `DB::transaction()`. |
+| **Autocommit** | Django's default outside `atomic()`: every query is its own transaction, saved as soon as it runs. |
+| **Savepoint** | A rollback point inside a transaction. A nested `atomic()` block creates one. |
+| **`TransactionManagementError`** | Raised when transactions are used wrongly, e.g. `select_for_update()` outside `atomic()`. |
+| **Row lock / `select_for_update()`** | `SELECT ... FOR UPDATE`: locks the rows it reads until the transaction ends, so other transactions that lock or update them wait. `skip_locked=True` skips locked rows; `nowait=True` raises instead of waiting. |
+| **Race condition / lost update** | A bug whose result depends on timing. A lost update: two requests read the same value, both change it in Python, and the second write erases the first. |
+| **`GROUP BY`** | SQL that folds rows with the same value into one row, so `COUNT`/`SUM` work per group. `annotate()` writes it for you. |
+| **`COALESCE`** | SQL "the first value that isn't NULL": `COALESCE(SUM(votes), 0)`. Django: `Coalesce(...)` or the `default=` argument of `Sum`. |
+| **`Subquery` / `OuterRef`** | A query nested inside another; `OuterRef("pk")` refers to the outer row. An alternative to joins when they would multiply rows. |
+| **`lock_timeout`** | A Postgres setting: how long a statement may wait for a lock before it fails. Set 04's G8 test uses it so a waiting solution fails in 2 s instead of hanging. |
+| **Signals (`pre_save` / `post_save`)** | Functions Django calls around `save()` and `delete()`, like Eloquent model events. Bulk `.update()` doesn't send them. Set 08. |
+| **Worker process** | One of the server processes (e.g. gunicorn workers) that handle requests, one at a time each. A request stuck waiting for a lock blocks its worker. |
+| **`RETURNING`** | Postgres SQL that sends back column values from an `INSERT`/`UPDATE`, so no extra `SELECT` is needed. |
 
 ## Testing
 
