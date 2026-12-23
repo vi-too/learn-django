@@ -17,6 +17,9 @@ class Project(models.Model):
 
     def __str__(self):
         return self.name
+    
+    def get_absolute_url(self):
+        return reverse('projects:detail', kwargs={'slug': self.slug})
 
 class Label(models.Model):
     class Meta:
@@ -29,10 +32,13 @@ class Label(models.Model):
 
 class IssueQuerySet(models.QuerySet):
     def open(self):
-        return self.filter(status__in=[Issue.Status.OPEN, Issue.Status.IN_PROGRESS])
-    
+        return self.filter(status__in=Issue.OPEN_REP)
+
     def overdue(self):
         return self.open().filter(due_date__lt=timezone.localdate())
+
+    def with_related(self):
+        return self.select_related('project', 'reporter', 'assignee').prefetch_related('labels')
 
 class Issue(models.Model):
     class Status(models.TextChoices):
@@ -52,6 +58,8 @@ class Issue(models.Model):
         )]
         ordering = ["-created_at"]
 
+    OPEN_REP = (Status.OPEN, Status.IN_PROGRESS)
+
     objects = IssueQuerySet.as_manager()
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="issues")
@@ -65,6 +73,7 @@ class Issue(models.Model):
     due_date = models.DateField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    votes = models.PositiveIntegerField(default=0)
 
     @property
     def is_overdue(self):

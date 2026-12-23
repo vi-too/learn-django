@@ -3,23 +3,36 @@
 {% block content %}
  <table>
     <thead>
-        <th>Title</th>
-        <th>Project</th>
-        <th>Status</th>
+        <tr>
+            <th>Title</th>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Assignee</th>
+            <th>Labels</th>
+        </tr>
     </thead>
 
     <tbody>
         {% for issue in issues %}
-        
             <tr>
                 <td><a href="{{ issue.get_absolute_url }}">{{issue.title}}</a></td>
-                <td>{{ issue.project.name }}</td>
+                <td>
+                    <a href="{{  issue.project.get_absolute_url }}">
+                        {{ issue.project.name }}
+                    </a>
+                </td>
                 <td>{{ issue.get_status_display }}</td>
+                <td>{{ issue.assignee.username | default:'Unassigned' }}</td>
+                <td>
+                    {% for label in issue.labels.all %}
+                        {{ label }}
+                    {% endfor %}
+                </td>
             </tr>
             
             {% empty %}
             <tr>
-                <td colspan="3">No issues yet</td>
+                <td colspan="5">No issues yet</td>
             </tr>
         {% endfor %}
     </tbody>

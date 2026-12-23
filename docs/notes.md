@@ -16,7 +16,7 @@
 - [x] 01 Python gaps + gotchas (`exercises/01_python_gaps`) — passed 2026-12-08
 - [x] 02 Project setup (`exercises/02_project_setup`, builds `tracker/`) — passed 2026-12-12
 - [x] 03 Models & ORM (`exercises/03_models_orm`, adds `issues` models, queries, admin, pages) — passed 2026-12-18
-- [ ] 04 ORM in depth (`exercises/04_orm_depth`, adds `votes`, `with_related()`, reports, project page, transactions)
+- [x] 04 ORM in depth (`exercises/04_orm_depth`, adds `votes`, `with_related()`, reports, project page, transactions) — passed 2026-12-23
 
 ## Mistakes to avoid
 ### Learner
@@ -30,6 +30,11 @@
 - `requirements.txt` as a raw `pip freeze` also holds dev-tool transitive deps (pluggy, iniconfig, pygments, packaging from pytest) → list direct runtime deps only. (02 A1)
 - APPEND_SLASH only redirects in production for any method; the POST body is lost after the redirect, and the RuntimeError is DEBUG-only. Don't claim "404 in production". (02 G5 answer) (repeated in 02: "consistent across request methods")
 - Local `.env` still holding the `.env.example` placeholders for `SECRET_KEY` and the DB password → generate your own; the example file is committed, so its values are public. (02 A2)
+- A "how you'd notice it" half that restates the bug ("`updated_at` stays unchanged"), or that describes the fix's side effect instead of the bug's (G8: slow workers instead of two agents on one ticket) → name a symptom a person sees: a page, a report, an alert, a complaint. (04 G3, G8)
+- "Why a lock needs a transaction" answered with "Django raises `TransactionManagementError`" → say the reason: in autocommit the `SELECT ... FOR UPDATE` is its own transaction, so the lock ends before the save runs. (04 G8)
+
+### Writing habits
+- The fix sits between "what goes wrong" and "how you'd notice it" → write both halves first and put the fix last ([Paragraphs](https://developers.google.com/tech-writing/one/paragraphs)). (04 G5, G7, G8)
 
 ### Exercise authoring (caught by the examinee)
 - Every gotcha needs a README hint naming the concept (01: G2 late binding had none). Never rely on knowledge the learner hasn't shown.

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import sys
 from dotenv import load_dotenv
 from config.env import env_bool, env_list, env_required
 import os
@@ -137,3 +138,17 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = "accounts.User"
+
+TESTING = "test" in sys.argv or "PYTEST_VERSION" in os.environ
+
+# Dev only
+if DEBUG and not TESTING:
+    INSTALLED_APPS = [
+        *INSTALLED_APPS,
+        'debug_toolbar'
+    ]
+    MIDDLEWARE = [
+        'debug_toolbar.middleware.DebugToolbarMiddleware',
+        *MIDDLEWARE,
+    ]
+    INTERNAL_IPS = ['127.0.0.1']

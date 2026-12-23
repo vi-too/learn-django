@@ -16,6 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from django.conf import settings
 
 from . import views
 
@@ -24,5 +25,13 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('health/', views.health, name='health'),
     path('issues/', include('issues.urls')),
+    path('projects/', include('issues.project_urls')),
     path('users/', include('accounts.urls')),
 ]
+
+if settings.DEBUG and not settings.TESTING:
+    from debug_toolbar.toolbar import debug_toolbar_urls
+
+    urlpatterns = [
+        *urlpatterns,
+    ] + debug_toolbar_urls()

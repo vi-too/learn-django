@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<dl>
+    <dt>Name:</dt>
+    <dd>{{ project.name }}</dd>
+    <dt>Description:</dt>
+    <dd>{{ project.description }}</dd>
+</dl>
+
+<h3>Issue Stats</h3>
+
+<dl>
+    <dt>Total:</dt>
+    <dd>{{stats.total}}</dd>
+    <dt>Open:</dt>
+    <dd>{{stats.open}}</dd>
+    <dt>Overdue:</dt>
+    <dd>{{stats.overdue}}</dd>
+    <dt>Votes:</dt>
+    <dd>{{stats.votes}}</dd>
+</dl>
+
+<ul>
+    {% for issue in issues %}
+        <li>
+            <a href="{{ issue.get_absolute_url }}">{{issue.title}}</a>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock content %}
