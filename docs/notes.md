@@ -17,6 +17,7 @@
 - [x] 02 Project setup (`exercises/02_project_setup`, builds `tracker/`) — passed 2026-12-12
 - [x] 03 Models & ORM (`exercises/03_models_orm`, adds `issues` models, queries, admin, pages) — passed 2026-12-18
 - [x] 04 ORM in depth (`exercises/04_orm_depth`, adds `votes`, `with_related()`, reports, project page, transactions) — passed 2026-12-23
+- [ ] 05 Forms & auth (`exercises/05_forms_auth`, adds login/logout/signup, `IssueForm`, create/edit pages, `editable_by`)
 
 ## Mistakes to avoid
 ### Learner
@@ -51,5 +52,8 @@
 - Tests about transactions (all-or-nothing writes, `select_for_update`) need `@pytest.mark.django_db(transaction=True)`: inside the test transaction, the naive version fails with a confusing `TransactionManagementError` instead of the intended message, and a missing `atomic()` goes unnoticed.
 - Django 6.x on Postgres reads `F()`-assigned fields back after `save()` (`UPDATE ... RETURNING`): don't claim the attribute stays an `F()` object, and don't build a test on it.
 - `make_user` with a password costs about 0.3 s per user (hashing). Sets that never log in create users without one (04 went from 32 s to 1 s).
-- Page query-count tests (04 G1) assume an anonymous client and a `base.html` that doesn't touch `user`. When a later set adds login or `{{ user }}` to the layout, re-check those budgets.
+- Page query-count tests (04 G1) assume an anonymous client and a `base.html` that doesn't touch `user`. When a later set adds login or `{{ user }}` to the layout, re-check those budgets. (Re-checked in 05: `user` and `messages` in `base.html` cost an anonymous visitor no query.)
 - Examinee sandboxes get their own database (`POSTGRES_DB=tracker_examinee` in the copied `.env`): an examinee `migrate` on the learner's dev DB would clash with the learner's own migrations. `git init` the copy with the repo's `.gitignore` (set 02's `.env` test runs `git check-ignore`). Drop the database afterwards.
+- From set 05 on, `base.html` has a logout form: a test helper that posts "the first POST form" on a page posts the logout. Set 05's `submit` picks the form by its action.
+- With `Client(enforce_csrf_checks=True)`, a PUT gets 403 from the CSRF check before the view can answer 405: test methods with the plain `client`.
+- A 403 test for permissions must send a valid CSRF token, or the 403 comes from the CSRF check and proves nothing (05 G7 reads the `csrftoken` cookie). Break the view to confirm the test fails.

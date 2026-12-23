@@ -7,7 +7,7 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 
 | Term | Meaning |
 |---|---|
-| **A1, A2, …** | Item numbers in **Part A** of a set (new skills you implement). In set 01: A1 comprehensions, A2 decorators, A3 classes, A4 `save()`/`super()`, A5 context managers. In set 02: A1 dependencies, A2 Docker Compose, A3 settings from env vars, A4 custom User, A5 URLs/views/templates. In set 03: A1 models, A2 custom QuerySet, A3 queries, A4 admin, A5 issue pages. In set 04: A1 model changes, A2 issue pages without N+1, A3 writes, A4 reports, A5 transactions. |
+| **A1, A2, …** | Item numbers in **Part A** of a set (new skills you implement). In set 01: A1 comprehensions, A2 decorators, A3 classes, A4 `save()`/`super()`, A5 context managers. In set 02: A1 dependencies, A2 Docker Compose, A3 settings from env vars, A4 custom User, A5 URLs/views/templates. In set 03: A1 models, A2 custom QuerySet, A3 queries, A4 admin, A5 issue pages. In set 04: A1 model changes, A2 issue pages without N+1, A3 writes, A4 reports, A5 transactions. In set 05: A1 log in/out, A2 sign up, A3 `IssueForm`, A4 create page, A5 edit page and who may edit. |
 | **G1, G2, …** | Item numbers for the **G**otchas in **Part B** (buggy code for you to fix). |
 | **NN** | A placeholder for a set number: `exercises/NN_*` means `exercises/01_python_gaps`, `exercises/02_...` and so on. |
 | **Set** | One exercise folder (`exercises/01_python_gaps`). There are 10 in `docs/roadmap.md`. |
@@ -58,7 +58,8 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **F / Q objects** | `F("field")` refers to a column value inside a query. `Q(...)` builds OR/AND/NOT conditions. |
 | **CBV / FBV** | Class-Based View / Function-Based View. |
 | **DRF** | Django REST Framework: the standard library for building APIs. |
-| **CSRF** | Cross-Site Request Forgery: an attack that forms block with a hidden token (the same as Laravel's `@csrf`). |
+| **CSRF** | Cross-Site Request Forgery: another website makes a logged-in user's browser send a request to your site (the browser adds the user's cookies). Forms block it with a hidden token (`{% csrf_token %}`, Laravel's `@csrf`). |
+| **`@csrf_exempt`** | A decorator that turns the CSRF check off for one view. Almost never the right fix for a 403. |
 | **`DEBUG`, `ALLOWED_HOSTS`, `APPEND_SLASH`, `INSTALLED_APPS`** | Django settings. Uppercase names in `settings.py` are configuration constants. |
 | **`ImproperlyConfigured`** | Django's exception for bad or missing settings. |
 | **`AUTH_USER_MODEL` / `AbstractUser`** | The setting that names your User model (`"accounts.User"`), and the base class that gives it Django's standard user fields. |
@@ -102,6 +103,33 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **Signals (`pre_save` / `post_save`)** | Functions Django calls around `save()` and `delete()`, like Eloquent model events. Bulk `.update()` doesn't send them. Set 08. |
 | **Worker process** | One of the server processes (e.g. gunicorn workers) that handle requests, one at a time each. A request stuck waiting for a lock blocks its worker. |
 | **`RETURNING`** | Postgres SQL that sends back column values from an `INSERT`/`UPDATE`, so no extra `SELECT` is needed. |
+| **Form / ModelForm** | A class that turns what a browser sent into checked Python values, and lists the errors. A `ModelForm` builds its fields from a model and can `save()` it. Laravel's `FormRequest`. |
+| **Bound / unbound form** | A form given data (`IssueForm(request.POST)`) / an empty one for a GET (`IssueForm()`). |
+| **`is_valid()` / `errors`** | Runs all of a form's validation and returns `True`/`False` / the error messages per field after that. |
+| **`cleaned_data` / `data`** | The validated values as Python objects (`int`, `date`, a `Project`), only after `is_valid()` / exactly what the browser sent: strings, unchecked. |
+| **`clean_<field>()` / `clean()`** | Your own check for one field (it must return the value) / for several fields together, after every field's own checks. |
+| **`ValidationError` (forms) / `add_error()`** | Raise it in a `clean` method to reject a value / attach an error to a specific field from `clean()`. |
+| **Non-field error** | A form error not attached to any field (`add_error(None, ...)`), shown at the top of the form. |
+| **`save(commit=False)` / `save_m2m()`** | Build the object without saving it / save its many-to-many links afterwards, once the object has an id. |
+| **`instance` / `changed_data`** | The object a ModelForm edits (`IssueForm(..., instance=issue)`) / the names of the fields whose posted value differs from what the form started with. |
+| **Mass assignment** | Saving every field a request sends, including ones the page never offered (`votes=1000`). Laravel's `$fillable` / `$guarded` exist for the same reason. |
+| **Post/Redirect/Get (PRG)** | Answer a successful POST with a redirect, so the browser's last request is a GET and a refresh doesn't submit the form twice. |
+| **Messages framework** | `messages.success(request, "...")` stores a one-time message that the next page shows: Laravel's flash `->with('status', ...)`. |
+| **Authentication / authorization** | *Who are you?* (logging in) / *may you do this?* (permissions). Sometimes written AuthN / AuthZ. |
+| **Session** | Data the server keeps per visitor, found again through a cookie. `login()` stores the user's id there. |
+| **`login()` / `request.user` / `AnonymousUser`** | Log a user in for this session / the logged-in user / the stand-in object for "nobody is logged in" (`is_authenticated` is `False`). |
+| **`LoginView` / `LogoutView` / `django.contrib.auth.urls`** | Django's built-in login and logout views / the URLconf that routes them (plus password change and reset). `LogoutView` accepts POST only. |
+| **`LOGIN_URL` / `LOGIN_REDIRECT_URL` / `LOGOUT_REDIRECT_URL`** | Settings: where `@login_required` sends anonymous visitors / where you land after logging in / after logging out. |
+| **`next` / open redirect** | The `?next=/page/` parameter that says where to go after logging in / the bug of following a `next` that points to another site, which lets phishing links look like yours. |
+| **`@login_required`** | A view decorator that sends anonymous visitors to `LOGIN_URL`. Laravel's `auth` middleware. |
+| **`UserCreationForm`** | Django's sign-up form: two password fields, password validators, and it stores a hash. Its `Meta.model` is `auth.User`. |
+| **Swapped model** | A built-in model replaced through a setting, like `auth.User` replaced by `accounts.User` via `AUTH_USER_MODEL`. Its manager (`.objects`) stops working. |
+| **Password hashing / `set_password()`** | Storing a one-way scrambled form of a password, never the password itself / the method that does it. Laravel's `Hash::make()`. |
+| **Permission (`issues.change_issue`)** | A named right, `<app_label>.<action>_<model>`. Django creates add/change/delete/view for every model on `migrate`. Grant it to users or groups. |
+| **`has_perm()`** | `user.has_perm("issues.change_issue")`: does this user have that permission? Always `True` for an active superuser. |
+| **`is_staff` / `is_superuser`** | May log in to the admin site / has every permission. |
+| **`PermissionDenied`** | The exception that makes Django answer 403. Laravel's `abort(403)`. |
+| **IDOR** | Insecure Direct Object Reference: a page that checks you're logged in but not that the object is yours, so changing the id in the URL shows or edits someone else's. |
 
 ## Testing
 
@@ -117,6 +145,9 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **`--tb=short`** | Shorter tracebacks (error stack traces). |
 | **Fixture** | Reusable test setup that pytest injects by parameter name. |
 | **Factory** | A fixture that returns a function for making test rows (`make_issue(title="x")`), like a Laravel model factory. Set 03's `conftest.py` defines them. |
+| **`force_login(user)`** | Logs a test client in without a password. Laravel's `actingAs($user)`. |
+| **`enforce_csrf_checks` / `browser`** | Django's test client skips CSRF checks unless you build it with `Client(enforce_csrf_checks=True)`. Set 05's `browser` fixture is that client. |
+| **`settings` fixture** | A pytest-django fixture that changes a setting for one test, then puts it back. Set 05 uses it to switch to a fast password hasher. |
 | **`CaptureQueriesContext`** | Records every SQL query run inside a `with` block, so a test can count them or read their SQL. |
 
 ## Web, networking and tools
@@ -129,7 +160,8 @@ file when something is unclear. Grouped by topic, alphabetical within each group
 | **TLS** | Transport Layer Security: the encryption behind HTTPS. |
 | **TCP** | The connection protocol that HTTP runs over. |
 | **XSS** | Cross-Site Scripting: an attacker's `<script>` ends up in your page and runs in other users' browsers. |
-| **Status codes 301 / 400 / 404 / 405 / 503** | Moved permanently (redirect) / bad request (e.g. Host not in `ALLOWED_HOSTS`) / not found / method not allowed / service unavailable. |
+| **Status codes 301 / 302 / 400 / 403 / 404 / 405 / 503** | Moved permanently / found (a temporary redirect: after a POST or a login) / bad request (e.g. Host not in `ALLOWED_HOSTS`) / forbidden (you may not do this, or a CSRF failure) / not found / method not allowed / service unavailable. |
+| **Dev tools / curl** | The browser's built-in developer tools (F12), which can edit a page's form before you submit it / a command-line program that sends any HTTP request you write. Either can send fields your page never showed. |
 | **Health check** | A URL (`/health/`) that load balancers and monitors call to ask "is this app alive and can it reach its database?" |
 | **DNS** | Domain Name System: turns `example.com` into an IP address. |
 | **IP** | Internet Protocol address: a server's numeric address. |
